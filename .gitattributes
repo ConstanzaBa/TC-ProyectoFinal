@@ -1,0 +1,8 @@
+# Normaliza los fines de linea para evitar diffs enormes entre Windows (CRLF) y Linux/Mac (LF)
+* text=auto
+*.sh text eol=lf
+*.java text eol=lf
+*.g4 text eol=lf
+*.cpp text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
