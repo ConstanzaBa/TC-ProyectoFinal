@@ -1,12 +1,10 @@
 #!/bin/bash
+# Uso: ./compilador.sh [archivo.cpp]   (por defecto: ejemplo_correcto.cpp)
+set -e
+ARCHIVO="${1:-ejemplo_correcto.cpp}"
 
-echo "🛠️  Generando archivos con ANTLR..."
+echo "Compilando el proyecto con Maven..."
+mvn -q clean package
 
-echo "🧹 Limpiando proyecto con Maven..."
-mvn clean
-
-echo "📦 Compilando proyecto con Maven..."
-mvn package
-java -jar target/demo-1.0-jar-with-dependencies.jar ejemplo.txt   
-
-echo "✅ Todo compilado. Ejecuta con:"
+echo "Ejecutando el compilador sobre: $ARCHIVO"
+java -jar target/demo-1.0-jar-with-dependencies.jar "$ARCHIVO"

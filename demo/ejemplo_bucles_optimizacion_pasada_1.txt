@@ -1,0 +1,70 @@
+// Codigo optimizado - Pasada 1
+// Instrucciones en esta pasada: 67
+
+ 0: PROGRAMA_INICIO:
+ 1: // Declaracion de variables globales
+ 2: func_f:
+ 3: PARAM n int
+ 4: DECLARE s int
+ 5: s = 0
+ 6: DECLARE i int
+ 7: i = 0
+ 8: FOR_START_1:
+ 9: t1 = i < n
+10: if t1 goto FOR_BODY_1
+11: goto FOR_END_1
+12: FOR_BODY_1:
+13: t2 = i == 3
+14: if t2 goto THEN_1
+15: goto END_IF_1
+16: THEN_1:
+17: goto FOR_UPDATE_1
+18: END_IF_1:
+19: t3 = i > 8
+20: if t3 goto THEN_2
+21: goto END_IF_2
+22: THEN_2:
+23: goto FOR_END_1
+24: END_IF_2:
+25: t4 = s + i
+26: s = t4
+27: FOR_UPDATE_1:
+28: t5 = i + 1
+29: i = t5
+30: goto FOR_START_1
+31: FOR_END_1:
+32: WHILE_START_1:
+33: t6 = s > 100
+34: if t6 goto WHILE_BODY_1
+35: goto WHILE_END_1
+36: WHILE_BODY_1:
+37: t7 = s - 1
+38: s = t7
+39: t8 = t7 == 50
+40: if t8 goto THEN_3
+41: goto END_IF_3
+42: THEN_3:
+43: goto WHILE_END_1
+44: END_IF_3:
+45: goto WHILE_START_1
+46: WHILE_END_1:
+47: return s
+48: func_main:
+49: DECLARE x int
+50: CALL func_f, 10
+51: x = RETURN_VALUE
+52: DECLARE j int
+53: j = 0
+54: FOR_START_2:
+55: t9 = j < 3
+56: if t9 goto FOR_BODY_2
+57: goto FOR_END_2
+58: FOR_BODY_2:
+59: t10 = x + j
+60: x = t10
+61: t11 = j + 1
+62: j = t11
+63: goto FOR_START_2
+64: FOR_END_2:
+65: return x
+66: PROGRAMA_FIN:
