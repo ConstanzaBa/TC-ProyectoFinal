@@ -62,6 +62,21 @@ public class CodigoTresDir extends MiLenguajeBaseVisitor<String> {
 
     private boolean esGlobal = true;
 
+    /**
+     * Pila de bucles activos. Cada entrada guarda las etiquetas destino de
+     * break (fin del bucle) y continue (inicio / actualizacion del bucle).
+     */
+    private static class Bucle {
+        final String etiquetaBreak;
+        final String etiquetaContinue;
+        boolean usaContinue = false;
+        Bucle(String etiquetaBreak, String etiquetaContinue) {
+            this.etiquetaBreak = etiquetaBreak;
+            this.etiquetaContinue = etiquetaContinue;
+        }
+    }
+    private final java.util.Deque<Bucle> bucles = new java.util.ArrayDeque<>();
+
     /** Nombre de la función actual (útil para emitir PARAM/RETURN en contexto) */
 
     private String funcionActual = null;
@@ -344,19 +359,29 @@ public class CodigoTresDir extends MiLenguajeBaseVisitor<String> {
     /**
      * visitSentenciaBreak / visitSentenciaContinue:
      *
-     * - Aquí se emiten saltos simbólicos "BREAK" y "CONTINUE".
+     * - break    -> goto <fin del bucle mas interno>  (WHILE_END_N / FOR_END_N)
+     * - continue -> goto <inicio del bucle>           (WHILE_START_N) o, en un
+     *               for, a la etiqueta de actualizacion (FOR_UPDATE_N), para que
+     *               el contador se actualice antes de reevaluar la condicion.
      *
+     * Fuera de un bucle el analisis semantico ya reporto el error; aqui no se
+     * emite nada en ese caso.
      */
 
     @Override
     public String visitSentenciaBreak(MiLenguajeParser.SentenciaBreakContext ctx) {
-        emitir(Instruccion.saltoIncond("BREAK"));
+        Bucle b = bucles.peek();
+        if (b != null) emitir(Instruccion.saltoIncond(b.etiquetaBreak));
         return null;
     }
 
     @Override
     public String visitSentenciaContinue(MiLenguajeParser.SentenciaContinueContext ctx) {
-        emitir(Instruccion.saltoIncond("CONTINUE"));
+        Bucle b = bucles.peek();
+        if (b != null) {
+            b.usaContinue = true;
+            emitir(Instruccion.saltoIncond(b.etiquetaContinue));
+        }
         return null;
     }
 
@@ -432,7 +457,9 @@ public class CodigoTresDir extends MiLenguajeBaseVisitor<String> {
         emitir(Instruccion.saltoCondVerdad(cond, labelBody));
         emitir(Instruccion.saltoIncond(labelEnd));
         emitir(Instruccion.etiqueta(labelBody));
+        bucles.push(new Bucle(labelEnd, labelStart));
         visitBloque(ctx.bloque());
+        bucles.pop();
         emitir(Instruccion.saltoIncond(labelStart));
         emitir(Instruccion.etiqueta(labelEnd));
         return null;
@@ -450,6 +477,7 @@ public class CodigoTresDir extends MiLenguajeBaseVisitor<String> {
      *     goto FOR_END_N
      *   FOR_BODY_N:
      *     ...cuerpo...
+     *   FOR_UPDATE_N:        (solo si el cuerpo usa 'continue')
      *     <actualizacion>
      *     goto FOR_START_N
      *   FOR_END_N:
@@ -477,7 +505,16 @@ public class CodigoTresDir extends MiLenguajeBaseVisitor<String> {
         }
 
         emitir(Instruccion.etiqueta(labelBody));
+        String labelUpdate = "FOR_UPDATE_" + n;
+        Bucle bucle = new Bucle(labelEnd, labelUpdate);
+        bucles.push(bucle);
         visitBloque(ctx.bloque());
+        bucles.pop();
+
+        // Destino de 'continue': la actualizacion se ejecuta antes de reevaluar la condicion
+        if (bucle.usaContinue) {
+            emitir(Instruccion.etiqueta(labelUpdate));
+        }
 
         // Actualizacion
         if (ctx.actualizacionFor() != null) {

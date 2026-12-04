@@ -907,6 +907,43 @@ public class Optimizador {
         eliminarVariablesSinUso();
     }
 
+    /** Variables (no literales) que lee una instruccion; usado para el analisis de bucles. */
+    private Set<String> variablesLeidas(TacLine t) {
+        Set<String> r = new HashSet<>();
+        switch (t.tipo) {
+            case ASIGNAR:
+            case UNARIA:
+            case RETORNO:
+                agregarSiVariable(r, t.arg1);
+                break;
+            case BINARIA:
+            case ASIGNAR_ARRAY_R:
+                agregarSiVariable(r, t.arg1);
+                agregarSiVariable(r, t.arg2);
+                break;
+            case ASIGNAR_ARRAY_W:
+                agregarSiVariable(r, t.dest);
+                agregarSiVariable(r, t.arg1);
+                agregarSiVariable(r, t.arg2);
+                break;
+            case SALTO_COND_VERDAD:
+                agregarSiVariable(r, t.arg1);
+                break;
+            case CALL:
+                if (t.arg1 != null && !t.arg1.isEmpty()) {
+                    for (String a : t.arg1.split(",\\s*")) agregarSiVariable(r, a.trim());
+                }
+                break;
+            default:
+                break;
+        }
+        return r;
+    }
+
+    private void agregarSiVariable(Set<String> destino, String token) {
+        if (token != null && !token.isEmpty() && !esLiteral(token)) destino.add(token);
+    }
+
     /**
      * Implementacion del subtipo a de eliminacion de codigo muerto.
      *
@@ -919,9 +956,34 @@ public class Optimizador {
         List<TacLine> lista = new ArrayList<>(trabajo);
         boolean[] eliminar = new boolean[lista.size()];
         Set<String> usados = new HashSet<>();
+
+        // Bucles: el recorrido hacia atras es lineal y no ve que un salto hacia
+        // atras (goto FOR_START_N / WHILE_START_N) vuelve a ejecutar el cuerpo.
+        // Por eso, al llegar a un salto hacia atras se consideran vivas todas
+        // las variables leidas dentro de la region del bucle; asi no se elimina,
+        // por ejemplo, el incremento "i = t" cuyo valor se lee en la condicion
+        // de la siguiente iteracion.
+        Map<String, Integer> posEtiqueta = new HashMap<>();
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).tipo == Instruccion.Tipo.ETIQUETA) posEtiqueta.put(lista.get(i).dest, i);
+        }
+        Map<Integer, Set<String>> vivasEnSaltoAtras = new HashMap<>();
+        for (int i = 0; i < lista.size(); i++) {
+            TacLine t = lista.get(i);
+            boolean esSalto = t.tipo == Instruccion.Tipo.SALTO_INCOND
+                           || t.tipo == Instruccion.Tipo.SALTO_COND_VERDAD;
+            Integer destino = esSalto ? posEtiqueta.get(t.dest) : null;
+            if (destino != null && destino < i) {
+                Set<String> leidas = new HashSet<>();
+                for (int k = destino; k <= i; k++) leidas.addAll(variablesLeidas(lista.get(k)));
+                vivasEnSaltoAtras.put(i, leidas);
+            }
+        }
+
         // Recorrido hacia atrás
         for (int i = lista.size() - 1; i >= 0; i--) {
             TacLine t = lista.get(i);
+            if (vivasEnSaltoAtras.containsKey(i)) usados.addAll(vivasEnSaltoAtras.get(i));
             switch (t.tipo) {
                 case ASIGNAR: {
                     String dest = t.dest, src = t.arg1;

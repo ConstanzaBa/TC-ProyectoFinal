@@ -37,6 +37,9 @@ public class SemanticAnalyzer extends MiLenguajeBaseVisitor<String> {
     private final List<SemanticError> errores  = new ArrayList<>();
     private final List<SemanticError> warnings = new ArrayList<>();
 
+    /** Profundidad de bucles anidados (para validar break / continue). */
+    private int profundidadBucle = 0;
+
 
     /**
      * Registra un error semántico con línea y columna.
@@ -286,7 +289,135 @@ public class SemanticAnalyzer extends MiLenguajeBaseVisitor<String> {
     @Override
     public String visitSentenciaWhile(MiLenguajeParser.SentenciaWhileContext ctx) {
         visit(ctx.expresion());
+        profundidadBucle++;
         visit(ctx.bloque());
+        profundidadBucle--;
+        return TypeSystem.VOID;
+    }
+
+    /**
+     * Maneja el bucle for:
+     *
+     *   for ( [tipo] ID = expr ; [cond] ; [actualizacion] ) { ... }
+     *
+     * El for abre su propio scope, de modo que una variable declarada en la
+     * inicializacion (for (int i = 0; ...)) es visible en la condicion, en la
+     * actualizacion y en el cuerpo, pero no despues del bucle.
+     */
+    @Override
+    public String visitSentenciaFor(MiLenguajeParser.SentenciaForContext ctx) {
+        tabla.entrarScope("for");
+
+        if (ctx.inicializacionFor() != null) visit(ctx.inicializacionFor());
+        if (ctx.expresion() != null)         visit(ctx.expresion());
+
+        profundidadBucle++;
+        visit(ctx.bloque());
+        profundidadBucle--;
+
+        if (ctx.actualizacionFor() != null)  visit(ctx.actualizacionFor());
+
+        checkUnusedVariables(tabla.getScopeActual());
+        tabla.salirScope();
+        return TypeSystem.VOID;
+    }
+
+    /** for (tipo ID = expresion; ...): declara la variable en el scope del for. */
+    @Override
+    public String visitDeclaracionFor(MiLenguajeParser.DeclaracionForContext ctx) {
+        String tipo   = ctx.tipo().getText();
+        String nombre = ctx.ID().getText();
+        int line = ctx.ID().getSymbol().getLine();
+        int col  = ctx.tipo().start.getCharPositionInLine();
+
+        if (tabla.estaDeclaradoLocalmente(nombre)) {
+            error(line, col, "La variable '" + nombre + "' ya esta declarada en el ambito '" +
+                    resolverNombreAmbitoActual() + "' (linea " + line + ", columna " + col + ")");
+            visit(ctx.expresion());
+            return TypeSystem.ERROR;
+        }
+
+        Symbol sym = Symbol.variable(nombre, tipo, false, line, col);
+        tabla.definir(sym);
+
+        String tipoExpr = visit(ctx.expresion());
+        if (!TypeSystem.esCompatibleAsignacion(tipo, tipoExpr)) {
+            error(line, col, TypeSystem.msgIncompatible(tipo, tipoExpr));
+        }
+        sym.setInicializado(true);
+        return TypeSystem.VOID;
+    }
+
+    /** for (ID = expresion; ...): la variable debe existir y no ser una funcion. */
+    @Override
+    public String visitAsignacionFor(MiLenguajeParser.AsignacionForContext ctx) {
+        return verificarAsignacionSimple(ctx.ID().getSymbol(), ctx.expresion());
+    }
+
+    /** for (...; ...; ID++ | ID-- | ID = expresion). */
+    @Override
+    public String visitActualizacionFor(MiLenguajeParser.ActualizacionForContext ctx) {
+        if (ctx.expresion() != null) {
+            return verificarAsignacionSimple(ctx.ID().getSymbol(), ctx.expresion());
+        }
+        return verificarVariableExistente(ctx.ID().getSymbol());
+    }
+
+    /** Valida "ID = expresion" fuera de una sentencia de asignacion normal. */
+    private String verificarAsignacionSimple(org.antlr.v4.runtime.Token id,
+                                             MiLenguajeParser.ExpresionContext expr) {
+        Symbol sym = resolverVariable(id);
+        String tipoExpr = visit(expr);
+        if (sym == null) return TypeSystem.ERROR;
+        if (!TypeSystem.esCompatibleAsignacion(sym.getTipo(), tipoExpr)) {
+            error(id.getLine(), id.getCharPositionInLine(),
+                    TypeSystem.msgIncompatible(sym.getTipo(), tipoExpr));
+        }
+        sym.setInicializado(true);
+        return sym.getTipo();
+    }
+
+    private String verificarVariableExistente(org.antlr.v4.runtime.Token id) {
+        Symbol sym = resolverVariable(id);
+        return sym == null ? TypeSystem.ERROR : sym.getTipo();
+    }
+
+    /** Resuelve una variable; reporta error si no existe o si es una funcion. */
+    private Symbol resolverVariable(org.antlr.v4.runtime.Token id) {
+        String nombre = id.getText();
+        Symbol sym = tabla.resolver(nombre);
+        if (sym == null) {
+            error(id.getLine(), id.getCharPositionInLine(),
+                    "Variable '" + nombre + "' no declarada en el ambito '" +
+                            resolverNombreAmbitoActual() + "' (linea " + id.getLine() + ")");
+            return null;
+        }
+        if (sym.getCategoria() == Symbol.Categoria.FUNCION) {
+            error(id.getLine(), id.getCharPositionInLine(),
+                    "No se puede asignar valor a '" + nombre + "' porque no es una variable (linea " + id.getLine() + ")");
+            return null;
+        }
+        sym.setUsado(true);
+        return sym;
+    }
+
+    /** break solo es valido dentro de un bucle. */
+    @Override
+    public String visitSentenciaBreak(MiLenguajeParser.SentenciaBreakContext ctx) {
+        if (profundidadBucle == 0) {
+            error(ctx.start.getLine(), ctx.start.getCharPositionInLine(),
+                    "'break' fuera de un bucle (linea " + ctx.start.getLine() + ")");
+        }
+        return TypeSystem.VOID;
+    }
+
+    /** continue solo es valido dentro de un bucle. */
+    @Override
+    public String visitSentenciaContinue(MiLenguajeParser.SentenciaContinueContext ctx) {
+        if (profundidadBucle == 0) {
+            error(ctx.start.getLine(), ctx.start.getCharPositionInLine(),
+                    "'continue' fuera de un bucle (linea " + ctx.start.getLine() + ")");
+        }
         return TypeSystem.VOID;
     }
 

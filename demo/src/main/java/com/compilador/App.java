@@ -36,6 +36,18 @@ import java.util.List;
 
 public class App {
 
+    // Colores ANSI: verde = exito, amarillo = warnings, rojo = errores.
+    // Se desactivan si la variable de entorno NO_COLOR esta definida.
+    private static final boolean COLOR = System.getenv("NO_COLOR") == null;
+    private static final String VERDE    = COLOR ? "\u001B[32m" : "";
+    private static final String AMARILLO = COLOR ? "\u001B[33m" : "";
+    private static final String ROJO     = COLOR ? "\u001B[31m" : "";
+    private static final String RESET    = COLOR ? "\u001B[0m"  : "";
+
+    private static void ok(String msg)   { System.out.println(VERDE    + msg + RESET); }
+    private static void warn(String msg) { System.out.println(AMARILLO + msg + RESET); }
+    private static void err(String msg)  { System.out.println(ROJO     + msg + RESET); }
+
     public static void main(String[] args) {
 
         if (args.length != 1) {
@@ -46,6 +58,12 @@ public class App {
         try {
 
             String archivo = args[0];
+
+            // Nombre base (sin extension) para todos los archivos de salida
+            String nombreBase = Paths.get(archivo).getFileName().toString();
+            if (nombreBase.contains(".")) {
+                nombreBase = nombreBase.substring(0, nombreBase.lastIndexOf('.'));
+            }
 
             System.out.println("Iniciando compilacion de: " + archivo);
             System.out.println("============================================================");
@@ -90,15 +108,33 @@ public class App {
                 if (t.getType() != Token.EOF) cantidadTokens++;
             }
 
+            // La regla OTRO de la gramatica captura cualquier caracter que no
+            // pertenece al lenguaje: cada uno es un error lexico.
+            for (Token t : tokens.getTokens()) {
+                if (t.getType() == MiLenguajeLexer.OTRO) {
+                    erroresLexicos.add("Linea " + t.getLine() + ", columna " + t.getCharPositionInLine()
+                            + ": caracter no reconocido '" + t.getText() + "'");
+                }
+            }
+
             System.out.println("\n=== 1. ANALISIS LEXICO ===");
 
+            String archivoTokens = nombreBase + "_tokens.txt";
+            String tablaTokens = construirTablaTokens(tokens, lexer);
+            System.out.println(tablaTokens);
+            try (PrintWriter pw = new PrintWriter(archivoTokens, StandardCharsets.UTF_8)) {
+                pw.println(tablaTokens);
+            }
+            System.out.println("   Tabla de tokens guardada en: " + archivoTokens);
+
             if (!erroresLexicos.isEmpty()) {
-                System.out.println("ERRORES LEXICOS:");
-                erroresLexicos.forEach(e -> System.out.println("  " + e));
+                err("ERRORES LEXICOS:");
+                erroresLexicos.forEach(e -> err("  " + e));
+                err("Compilacion detenida debido a errores lexicos.");
                 return;
             }
 
-            System.out.println(" Analisis lexico completado sin errores.");
+            ok(" Analisis lexico completado sin errores.");
             System.out.println("   Tokens procesados: " + cantidadTokens);
 
             /**
@@ -139,12 +175,13 @@ public class App {
             MiLenguajeParser.ProgramaContext arbol = parser.programa();
 
             if (!erroresSintacticos.isEmpty()) {
-                System.out.println("ERRORES SINTACTICOS:");
-                erroresSintacticos.forEach(e -> System.out.println("  " + e));
+                err("ERRORES SINTACTICOS:");
+                erroresSintacticos.forEach(e -> err("  " + e));
+                err("Compilacion detenida debido a errores sintacticos.");
                 return;
             }
 
-            System.out.println(" Analisis sintactico completado sin errores.");
+            ok(" Analisis sintactico completado sin errores.");
             System.out.println("   Arbol sintactico generado correctamente");
 
             /**
@@ -186,33 +223,32 @@ public class App {
 
             // Errores semanticos
             if (analyzer.hayErrores()) {
-                System.out.println("ERRORES SEMANTICOS:");
+                err("ERRORES SEMANTICOS:");
                 for (SemanticError e : analyzer.getErrores()) {
-                    System.out.println("   Error: " + e.getMensaje());
+                    err("   Error: " + e.getMensaje());
                 }
 
                 if (analyzer.hayAdvertencias()) {
-                    System.out.println("WARNINGS SEMANTICOS:");
+                    warn("WARNINGS SEMANTICOS:");
                     for (SemanticError w : analyzer.getAdvertencias()) {
-                        System.out.println("   Warning: " + w.getMensaje());
+                        warn("   Warning: " + w.getMensaje());
                     }
-                    System.out.println("   El codigo tiene warnings, pero se puede continuar.");
                 }
 
-                System.out.println("Compilacion detenida debido a errores semanticos.");
+                err("Compilacion detenida debido a errores semanticos.");
                 return;
             }
 
             // Solo warnings (sin errores)
             if (analyzer.hayAdvertencias()) {
-                System.out.println("WARNINGS SEMANTICOS:");
+                warn("WARNINGS SEMANTICOS:");
                 for (SemanticError w : analyzer.getAdvertencias()) {
-                    System.out.println("   Warning: " + w.getMensaje());
+                    warn("   Warning: " + w.getMensaje());
                 }
-                System.out.println("   El codigo tiene warnings, pero se puede continuar.");
+                warn("   El codigo tiene warnings, pero se puede continuar.");
             }
 
-            System.out.println(" Analisis semantico completado sin errores.");
+            ok(" Analisis semantico completado sin errores.");
 
             /**
              * ============================================================
@@ -231,12 +267,6 @@ public class App {
             generador.visit(arbol);
 
             generador.imprimir();
-
-            // Calcular nombre base (sin extension) para todos los archivos de salida
-            String nombreBase = Paths.get(archivo).getFileName().toString();
-            if (nombreBase.contains(".")) {
-                nombreBase = nombreBase.substring(0, nombreBase.lastIndexOf('.'));
-            }
 
             String archivoSalida = nombreBase + "_codigo_intermedio.txt";
 
@@ -272,7 +302,7 @@ public class App {
             //   {nombreBase}_optimizacion_pasada_1.txt, _pasada_2.txt, etc.
             optimizador.optimizar(nombreBase);
 
-            System.out.println("Optimizacion completada:");
+            ok("Optimizacion completada:");
             System.out.printf("   Instrucciones originales:  %d%n", optimizador.getCantidadOriginal());
             System.out.printf("   Instrucciones optimizadas: %d%n", optimizador.getCantidadOptimizada());
             System.out.printf("   Instrucciones eliminadas:  %d%n", optimizador.getCantidadEliminadas());
@@ -332,16 +362,41 @@ public class App {
             System.out.println("   Simbolos en tabla:         " + contarSimbolos(analyzer));
             System.out.println("   Instrucciones generadas:   " + optimizador.getCantidadOriginal());
             System.out.println("   Instrucciones optimizadas: " + optimizador.getCantidadOptimizada());
+            System.out.println("   Tabla de tokens:           " + archivoTokens);
             System.out.println("   Archivo codigo intermedio: " + archivoSalida);
             System.out.println("   Archivo codigo optimizado: " + archivoOptimizado);
-            System.out.println("    COMPILACION Y OPTIMIZACION EXITOSA!");
+            ok("    COMPILACION Y OPTIMIZACION EXITOSA!");
 
         } catch (IOException e) {
-            System.out.println("Error al leer archivo: " + e.getMessage());
+            err("Error al leer archivo: " + e.getMessage());
         } catch (Exception e) {
             System.out.println("Error inesperado:");
             e.printStackTrace(System.out);
         }
+    }
+
+    /**
+     * Construye la tabla de tokens (numero, tipo, lexema, linea, columna)
+     * a partir del flujo de tokens ya procesado por el lexer.
+     */
+    private static String construirTablaTokens(CommonTokenStream tokens, Lexer lexer) {
+        StringBuilder sb = new StringBuilder();
+        String sep = "   +------+----------------+----------------------+-------+---------+";
+        sb.append("   TABLA DE TOKENS\n").append(sep).append('\n');
+        sb.append(String.format("   | %-4s | %-14s | %-20s | %-5s | %-7s |%n",
+                "NUM", "TIPO", "LEXEMA", "LINEA", "COLUMNA"));
+        sb.append(sep).append('\n');
+        int n = 1;
+        for (Token t : tokens.getTokens()) {
+            if (t.getType() == Token.EOF) continue;
+            String tipo = lexer.getVocabulary().getSymbolicName(t.getType());
+            String lexema = t.getText().replace("\n", "\\n");
+            if (lexema.length() > 20) lexema = lexema.substring(0, 17) + "...";
+            sb.append(String.format("   | %-4d | %-14s | %-20s | %-5d | %-7d |%n",
+                    n++, tipo, lexema, t.getLine(), t.getCharPositionInLine()));
+        }
+        sb.append(sep);
+        return sb.toString();
     }
 
     private static int contarSimbolos(SemanticAnalyzer analyzer) {
