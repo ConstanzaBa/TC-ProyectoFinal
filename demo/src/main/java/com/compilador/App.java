@@ -77,8 +77,11 @@ public class App {
              * ANTLR genera automáticamente MiLenguajeLexer a partir de las
              * reglas léxicas definidas en la sección LEXER de MiLenguaje.g4.
              *
-             * Aquí también se instala un "ErrorListener" para
-             * capturar errores léxicos (caracteres inválidos, tokens mal formados).
+             * Aquí también se instala un "ErrorListener" para capturar los
+             * errores que reporta ANTLR (tokens mal formados). Además, cada
+             * token de tipo OTRO (carácter no reconocido) se informa como
+             * error léxico, y se genera la tabla de tokens del programa
+             * (se muestra por consola y se guarda en <nombre>_tokens.txt).
              */
 
             CharStream input = CharStreams.fromFileName(archivo, StandardCharsets.UTF_8);

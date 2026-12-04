@@ -21,8 +21,13 @@ import java.util.List;
  *   Detección de variables no declaradas
  *   Detección de redeclaraciones
  *   Detección de variables no usadas (warnings)
- *   Validación de asignaciones
- *   Validación de llamadas a funciones
+ *   Validación de asignaciones (incluida la asignación a una función)
+ *   Alcance de la variable de un for (scope propio por bucle)
+ *   Detección de break/continue fuera de un bucle
+ *
+ * No se validan (trabajo futuro): condiciones bool, cantidad/tipos de
+ * argumentos en llamadas, tipo de retorno, uso sin inicializar y
+ * código inalcanzable.
  *
  * El Visitor devuelve un String que representa el tipo resultante
  * de cada expresión visitada (int, double, bool, string, etc.).

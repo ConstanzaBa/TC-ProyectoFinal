@@ -16,7 +16,9 @@ import java.util.regex.Pattern;
  *   1. Propagación de constantes
  *   2. Simplificación de expresiones
  *   3. Eliminación de subexpresiones comunes (CSE)
- *   4. Eliminación de código muerto (DCE)
+ *   4. Eliminación de código muerto (DCE), consciente de bucles: ante un
+ *      salto hacia atrás se consideran vivas las variables leídas dentro
+ *      del cuerpo del bucle (evita eliminar, p. ej., el incremento de un for)
  *
  * El optimizador trabaja sobre una representación interna (TacLine)
  * derivada de Instruccion.toString(), lo que permite aplicar análisis

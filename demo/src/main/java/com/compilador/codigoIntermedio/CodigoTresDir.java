@@ -31,6 +31,9 @@ import java.util.List;
  *
  *   - Los temporales se generan con nuevaTemp() (t1, t2, ...).
  *   - Las etiquetas para control de flujo son únicas por contador.
+ *   - while/for usan una pila de bucles activos (etiqueta de salida y de
+ *     continuación): break salta al fin del bucle y continue a
+ *     WHILE_START_n o FOR_UPDATE_n (esta última solo si hay continue).
  *   - Se emiten instrucciones mediante emitir(Instruccion).
  *   - La lista instrucciones contiene el TAC en orden secuencial.
  *
