@@ -16,18 +16,21 @@ Este proyecto constituye la implementación completa de un compilador para un su
 
 **Funcionalidades Implementadas**
 
-Análisis Léxico: Reconocimiento de tokens y símbolos del lenguaje.
-Análisis Sintáctico: Construcción del árbol sintáctico abstracto (AST).
-Análisis Semántico: Tabla de símbolos y verificación de tipos.
-Generación de Código Intermedio: Código de tres direcciones.
+Análisis Léxico: Reconocimiento de tokens y símbolos del lenguaje, tabla de tokens (`<archivo>_tokens.txt`) y reporte de caracteres no reconocidos.
+Análisis Sintáctico: Construcción del árbol sintáctico y visualización en ventana.
+Análisis Semántico: Tabla de símbolos con ámbitos (incluida la variable declarada en `for (int i = ...)`) y verificación de tipos.
+Generación de Código Intermedio: Código de tres direcciones para expresiones, `if`/`else`, `while`, `for`, `break`, `continue`, llamadas y retorno.
 Optimización de Código: Eliminación de código muerto, propagación de constantes y simplificación de expresiones.
 Detección de Errores: Errores léxicos, sintácticos y semánticos.
 Warnings: Variables no utilizadas y otros avisos.
+Salida con colores: verde = éxito, amarillo = warnings, rojo = errores (se desactiva con la variable de entorno `NO_COLOR`).
+
+Guía completa de instalación, uso y mensajes en [MANUAL_USUARIO.md](MANUAL_USUARIO.md).
 
 **Requisitos del Sistema**
-Java
-ANTLR 4.9 o superior
-Maven (para gestión de dependencias)
+Java (JDK 8 o superior)
+Maven (descarga ANTLR 4.9.3 automáticamente)
+Entorno gráfico (el árbol sintáctico se muestra en una ventana Swing)
 
 ## Ejemplos
 
@@ -272,7 +275,7 @@ COMPILACIÓN Y OPTIMIZACIÓN EXITOSA!
 
 ### Ejemplo 2: Código Con Errores
 
-Archivo de entrada: ejemplo_con_errores.cpp
+Archivo de entrada: ejemplo_multiples_errores.cpp
 ```
 // Variables globales
 int variableGlobal;
@@ -338,7 +341,7 @@ int main() {
 **Salida esperada:**
 
 ```
-Iniciando compilación de: ejemplo_con_errores.cpp
+Iniciando compilación de: ejemplo_multiples_errores.cpp
 ============================================================
 
 === 1. ANÁLISIS LÉXICO ===
@@ -415,6 +418,14 @@ Evalúa expresiones constantes en tiempo de compilación:
 
 Elimina asignaciones innecesarias como temp = temp.
 
+5. Eliminación de variables y temporales sin uso
+
+Elimina asignaciones cuyo resultado no se vuelve a leer. El análisis es consciente de los bucles:
+las variables leídas dentro de un bucle (por ejemplo el contador `i` en la condición del `for`)
+se consideran vivas, por lo que el incremento `i = i + 1` nunca se elimina.
+
+Las pasadas se repiten hasta alcanzar un punto fijo.
+
 ## Archivos Generados
 
 El compilador genera los siguientes archivos:
@@ -422,5 +433,15 @@ El compilador genera los siguientes archivos:
 archivo_codigo_intermedio.txt: Código de tres direcciones sin optimizar.
 
 archivo_codigo_optimizado.txt: Código de tres direcciones optimizado.
+
+archivo_optimizacion_pasada_N.txt: Estado del código tras cada pasada del optimizador.
+
+archivo_tokens.txt: Tabla de tokens (número, tipo, lexema, línea y columna).
+
+## Ejemplo 3: Bucles (`for`, `while`, `break`, `continue`)
+
+Archivo de entrada: ejemplo_bucles.cpp (con sus salidas generadas en `demo/`).
+`break` salta a `FOR_END_n` / `WHILE_END_n`; `continue` salta a `FOR_UPDATE_n` (en un `for`,
+para ejecutar el incremento antes de reevaluar la condición) o a `WHILE_START_n`.
 
 
