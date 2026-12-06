@@ -32,7 +32,7 @@ El compilador ejecuta, en orden, estas fases y se detiene en la primera que fall
 
 1. Análisis léxico (imprime la tabla de tokens)
 2. Análisis sintáctico
-3. Visualización del árbol sintáctico (se abre una ventana; ciérrela para terminar el programa)
+3. Visualización del árbol sintáctico (se abre una ventana; cerrarla para terminar el programa)
 4. Análisis semántico (imprime la tabla de símbolos)
 5. Generación de código intermedio (código de tres direcciones)
 6. Optimización (hasta alcanzar un punto fijo)
