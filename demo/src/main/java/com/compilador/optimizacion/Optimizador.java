@@ -1324,7 +1324,8 @@ public class Optimizador {
     /**
      * Sustituye argumentos de una llamada CALL cuando hay constantes conocidas.
      * Recibe la cadena de argumentos tal como aparece en la instrucción y
-     * reemplaza cada token por su literal si existe en el mapa.
+     * reemplaza cada TEMPORAL (tN) por su valor si existe en el mapa.
+     * Las variables de usuario no se sustituyen en los argumentos.
      */
 
     private String sustituirArgsCall(String args, Map<String, String> sustituciones) {

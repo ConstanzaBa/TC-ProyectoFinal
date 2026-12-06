@@ -8,7 +8,7 @@ Trabajo Final de Técnicas de Compilación 2026 — Baigorria, Constanza · Rosa
 
 | Herramienta | Versión | Para qué |
 |---|---|---|
-| JDK | 8 o superior | Compilar y ejecutar |
+| JDK | 10 o superior | Compilar y ejecutar |
 | Maven | 3.6 o superior | Descarga ANTLR 4.9.3, genera el parser y empaqueta el `.jar` |
 | Entorno gráfico | — | El árbol sintáctico se abre en una ventana Swing |
 

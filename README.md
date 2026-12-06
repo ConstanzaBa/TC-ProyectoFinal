@@ -28,7 +28,7 @@ Salida con colores: verde = éxito, amarillo = warnings, rojo = errores (se desa
 Guía completa de instalación, uso y mensajes en [MANUAL_USUARIO.md](MANUAL_USUARIO.md).
 
 **Requisitos del Sistema**
-Java (JDK 8 o superior)
+Java (JDK 10 o superior)
 Maven (descarga ANTLR 4.9.3 automáticamente)
 Entorno gráfico (el árbol sintáctico se muestra en una ventana Swing)
 
@@ -99,178 +99,116 @@ int main() {
 
 **Salida esperada:**
 ```
-Iniciando compilación de: ejemplo_correcto.cpp
+Iniciando compilacion de: ejemplo_correcto.cpp
 ============================================================
 
-=== 1. ANÁLISIS LÉXICO ===
-Análisis léxico completado sin errores.
-   Tokens procesados: 152
+=== 1. ANALISIS LEXICO ===
+   TABLA DE TOKENS
+   +------+----------------+----------------------+-------+---------+
+   | NUM  | TIPO           | LEXEMA               | LINEA | COLUMNA |
+   +------+----------------+----------------------+-------+---------+
+   | 1    | INT            | int                  | 5     | 0       |
+   | 2    | ID             | contadorGlobal       | 5     | 4       |
+   | 3    | PYC            | ;                    | 5     | 18      |
+   | 4    | DOUBLE         | double               | 6     | 0       |
+   | 5    | ID             | valorPi              | 6     | 7       |
+   | 6    | PYC            | ;                    | 6     | 14      |
+   ...
+   | 165  | ID             | estado               | 55    | 11      |
+   | 166  | PYC            | ;                    | 55    | 17      |
+   | 167  | LC             | }                    | 56    | 0       |
+   +------+----------------+----------------------+-------+---------+
+   Tabla de tokens guardada en: ejemplo_correcto_tokens.txt
+ Analisis lexico completado sin errores.
+   Tokens procesados: 167
 
-=== 2. ANÁLISIS SINTÁCTICO ===
-Análisis sintáctico completado sin errores.
-   Árbol sintáctico generado correctamente
+=== 2. ANALISIS SINTACTICO ===
+ Analisis sintactico completado sin errores.
+   Arbol sintactico generado correctamente
 
-=== 3. VISUALIZACIÓN DEL AST ===
-   Ventana del árbol sintáctico abierta
+=== 3. VISUALIZACION DEL AST ===
+   Ventana del arbol sintactico abierta
 
-=== 4. ANÁLISIS SEMÁNTICO ===
-   Tabla de símbolos construida:
+=== 4. ANALISIS SEMANTICO ===
+   Tabla de simbolos construida:
 
-=== TABLA DE SÍMBOLOS ===
-NOMBRE          TIPO       CATEGORÍA       LÍNEA      COLUMNA    ÁMBITO          DETALLES
+=== TABLA DE SIMBOLOS ===
+NOMBRE          TIPO       CATEGORIA       LINEA      COLUMNA    AMBITO          DETALLES
 --------------------------------------------------------------------------------------------
-contadorGlobal  int        variable        5          4          global          [private]
-valorPi         double     variable        6          7          global          [private]
-inicial         char       variable        7          5          global          [private]
-activo          bool       variable        8          5          global          [private]
-sumar           int        funcion         11         4          global          [private] [int, int]
-a               int        parametro       11         14         sumar
-b               int        parametro       11         21         sumar
-resultado       int        variable        12         8          sumar           [private]
-main            int        funcion         19         4          global          [private]
-estado          int        variable        20         8          main            [private]
-temp            int        variable        21         8          main            [private]
-numeros         int        variable        22         8          main            [arr:3] [private]
-auxiliar        int        variable        50         12         main            [private]
+contadorGlobal  int        variable        5          0          global          [private]
+valorPi         double     variable        6          0          global          [private]
+inicial         char       variable        7          0          global          [private]
+activo          bool       variable        8          0          global          [private]
+sumar           int        funcion         11         0          global          [private] [int, int]
+main            int        funcion         19         0          global          [private] []
+a               int        parametro       11         14         sumar           
+b               int        parametro       11         21         sumar           
+resultado       int        variable        12         4          sumar           [private]
+estado          int        variable        20         4          main            [private]
+temp            int        variable        21         4          main            [private]
+numeros         int        variable        22         4          main            [arr:3] [private]
+auxiliar        int        variable        50         8          main            [private]
+ Analisis semantico completado sin errores.
 
-Análisis semántico completado sin errores.
+=== 5. GENERACION DE CODIGO INTERMEDIO ===
+ Iniciando recorrido del AST con CodigoTresDir...
 
-=== 5. GENERACIÓN DE CÓDIGO INTERMEDIO ===
-   Iniciando recorrido del AST con CodigoVisitor...
-   Código de tres direcciones generado:
+   0: PROGRAMA_INICIO:
+   1: // Declaracion de variables globales
+   2: DECLARE contadorGlobal int
+   3: DECLARE valorPi double
+   4: DECLARE inicial char
+   5: DECLARE activo bool
+   ...
+  48: END_IF_1:
+  49: return estado
+  50: PROGRAMA_FIN:
+  Codigo intermedio guardado en: ejemplo_correcto_codigo_intermedio.txt
 
+=== 6. OPTIMIZACION DE CODIGO ===
+   Aplicando optimizaciones al codigo intermedio...
+   Pasada 0 guardada en: ejemplo_correcto_optimizacion_pasada_0.txt
+   Pasada 1 guardada en: ejemplo_correcto_optimizacion_pasada_1.txt
+   Pasada 2 guardada en: ejemplo_correcto_optimizacion_pasada_2.txt
+Optimizacion completada:
+   Instrucciones originales:  51
+   Instrucciones optimizadas: 46
+   Instrucciones eliminadas:  5
+   Reduccion de codigo:       9.80%
+   Pasadas ejecutadas:        2
 
-  0: // Código de tres direcciones generado
-  1: PROGRAMA_INICIO:
-  2: // Declaración de variables globales
-  3: DECLARE contadorGlobal int
-  4: DECLARE valorPi double
-  5: DECLARE inicial char
-  6: DECLARE activo bool
-  7: func_sumar:
-  8: PARAM a int
-  9: PARAM b int
- 10: t1 = a + b
- 11: t2 = contadorGlobal + 1
- 12: contadorGlobal = t2
- 13: return t1
- 14: func_main:
- 15: DECLARE estado int
- 16: DECLARE temp int
- 17: DECLARE numeros[3] int
- 18: contadorGlobal = 0
- 19: valorPi = 3.14
- 20: inicial = 'M'
- 21: activo = false
- 22: numeros[0] = 10
- 23: numeros[1] = 20
- 24: numeros[2] = 30
- 25: t3 = numeros[0] + numeros[1]
- 26: t4 = t3 * 2
- 27: t5 = t4 / 3
- 28: temp = t5 % 5
- 29: t6 = 5 + 3
- 30: t7 = 10 * 2
- 31: t8 = 15 - 7
- 32: temp = temp
- 33: t9 = temp
- 34: t9 = t9
- 35: CALL func_sumar, temp, 5
- 36: estado = RETURN_VALUE
- 37: contadorGlobal = estado
- 38: valorPi = temp
- 39: inicial = 'X'
- 40: activo = true
- 41: t10 = estado > 0
- 42: if t10 goto THEN_1
- 43: goto END_IF_1
- 44: THEN_1:
- 45: t11 = estado + 10
- 46: estado = t11
- 47: END_IF_1:
- 48: goto FINAL
- 49: CODIGO_MUERTO:
- 50: t12 = 999
- 51: temp = t12
- 52: FINAL:
- 53: return estado
- 54: PROGRAMA_FIN:
+   Detalle por pasada:
+   +---------+----------+----------+-----------+
+   | Pasada  |  Antes   | Despues  | Eliminadas|
+   +---------+----------+----------+-----------+
+   | Pasada 1 | 51       | 46       | 5         |
+   | Pasada 2 | 46       | 46       | 0         | (menor)
+   +---------+----------+----------+-----------+
 
-Código intermedio guardado en: ejemplo_correcto_codigo_intermedio.txt
+   Codigo optimizado:
 
-=== 6. OPTIMIZACIÓN DE CÓDIGO ===
-    Aplicando optimizaciones al código intermedio...
-Optimización completada:
- Instrucciones originales: 55
- Instrucciones optimizadas: 49
- Instrucciones eliminadas: 6
- Reducción de código: 10,91%
+   0: PROGRAMA_INICIO:
+   1: // Declaracion de variables globales
+   2: DECLARE contadorGlobal int
+   3: DECLARE valorPi double
+   4: DECLARE inicial char
+   5: DECLARE activo bool
+   ...
+  43: END_IF_1:
+  44: return estado
+  45: PROGRAMA_FIN:
+  Codigo optimizado guardado en: ejemplo_correcto_codigo_optimizado.txt
 
-Código optimizado:
-
-  0: // Código de tres direcciones generado
-  1: PROGRAMA_INICIO:
-  2: // Declaración de variables globales
-  3: DECLARE contadorGlobal int
-  4: DECLARE valorPi double
-  5: DECLARE inicial char
-  6: DECLARE activo bool
-  7: func_sumar:
-  8: PARAM a int
-  9: PARAM b int
- 10: t1 = a + b
- 11: t2 = contadorGlobal + 1
- 12: contadorGlobal = t2
- 13: return t1
- 14: func_main:
- 15: DECLARE estado int
- 16: DECLARE temp int
- 17: DECLARE numeros[3] int
- 18: contadorGlobal = 0
- 19: valorPi = 3.14
- 20: inicial = 'M'
- 21: activo = false
- 22: numeros[0] = 10
- 23: numeros[1] = 20
- 24: numeros[2] = 30
- 25: t3 = numeros[0] + numeros[1]
- 26: t4 = t3 * 2
- 27: t5 = t4 / 3
- 28: temp = t5 % 5
- 29: t6 = 8
- 30: t7 = 20
- 31: t8 = 8
- 32: t9 = temp
- 33: CALL func_sumar, temp, 5
- 34: estado = RETURN_VALUE
- 35: contadorGlobal = estado
- 36: valorPi = temp
- 37: inicial = 'X'
- 38: activo = true
- 39: t10 = estado > 0
- 40: if t10 goto THEN_1
- 41: goto END_IF_1
- 42: THEN_1:
- 43: t11 = estado + 10
- 44: estado = t11
- 45: END_IF_1:
- 46: goto FINAL
- 47: FINAL:
- 48: return estado
- 49: PROGRAMA_FIN:
-
-Código optimizado guardado en: ejemplo_correcto_codigo_optimizado.txt
-
-=== 7. RESUMEN DE COMPILACIÓN ===
-   Archivo procesado: ejemplo_correcto.cpp
-   Tokens analizados: 152
-   Símbolos en tabla: 13
-   Instrucciones generadas: 55
-   Instrucciones optimizadas: 49
-   Archivo código intermedio: ejemplo_correcto_codigo_intermedio.txt
-   Archivo código optimizado: ejemplo_correcto_codigo_optimizado.txt
-
-COMPILACIÓN Y OPTIMIZACIÓN EXITOSA!
+=== 7. RESUMEN DE COMPILACION ===
+   Archivo procesado:         ejemplo_correcto.cpp
+   Tokens analizados:         167
+   Simbolos en tabla:         13
+   Instrucciones generadas:   51
+   Instrucciones optimizadas: 46
+   Tabla de tokens:           ejemplo_correcto_tokens.txt
+   Archivo codigo intermedio: ejemplo_correcto_codigo_intermedio.txt
+   Archivo codigo optimizado: ejemplo_correcto_codigo_optimizado.txt
+    COMPILACION Y OPTIMIZACION EXITOSA!
 ```
 
 ### Ejemplo 2: Código Con Errores
@@ -341,60 +279,72 @@ int main() {
 **Salida esperada:**
 
 ```
-Iniciando compilación de: ejemplo_multiples_errores.cpp
+Iniciando compilacion de: ejemplo_multiples_errores.cpp
 ============================================================
 
-=== 1. ANÁLISIS LÉXICO ===
-Análisis léxico completado sin errores.
-   Tokens procesados: 98
+=== 1. ANALISIS LEXICO ===
+   TABLA DE TOKENS
+   +------+----------------+----------------------+-------+---------+
+   | NUM  | TIPO           | LEXEMA               | LINEA | COLUMNA |
+   +------+----------------+----------------------+-------+---------+
+   | 1    | INT            | int                  | 2     | 0       |
+   | 2    | ID             | variableGlobal       | 2     | 4       |
+   | 3    | PYC            | ;                    | 2     | 18      |
+   | 4    | INT            | int                  | 3     | 0       |
+   | 5    | ID             | variableGlobal       | 3     | 4       |
+   | 6    | PYC            | ;                    | 3     | 18      |
+   ...
+   | 130  | ID             | resultado            | 58    | 11      |
+   | 131  | PYC            | ;                    | 58    | 20      |
+   | 132  | LC             | }                    | 59    | 0       |
+   +------+----------------+----------------------+-------+---------+
+   Tabla de tokens guardada en: ejemplo_multiples_errores_tokens.txt
+ Analisis lexico completado sin errores.
+   Tokens procesados: 132
 
-=== 2. ANÁLISIS SINTÁCTICO ===
-Análisis sintáctico completado sin errores.
-   Árbol sintáctico generado correctamente
+=== 2. ANALISIS SINTACTICO ===
+ Analisis sintactico completado sin errores.
+   Arbol sintactico generado correctamente
 
-=== 3. VISUALIZACIÓN DEL AST ===
-   Ventana del árbol sintáctico abierta
+=== 3. VISUALIZACION DEL AST ===
+   Ventana del arbol sintactico abierta
 
-=== 4. ANÁLISIS SEMÁNTICO ===
-   Tabla de símbolos construida:
+=== 4. ANALISIS SEMANTICO ===
+   Tabla de simbolos construida:
 
-=== TABLA DE SÍMBOLOS ===
-NOMBRE          TIPO       CATEGORÍA       LÍNEA      COLUMNA    ÁMBITO          DETALLES
+=== TABLA DE SIMBOLOS ===
+NOMBRE          TIPO       CATEGORIA       LINEA      COLUMNA    AMBITO          DETALLES
 --------------------------------------------------------------------------------------------
-variableGlobal  int        variable        2          4          global          [private]
-valorGlobal     double     variable        4          7          global          [private]
-caracterGlobal  char       variable        5          5          global          [private]
-miFuncion       int        funcion         8          4          global          [private] [int, double]
-parametro1      int        parametro       8          19         miFuncion
-parametro2      double     parametro       8          34         miFuncion
-variableLocal   int        variable        9          8          miFuncion       [private]
-variableNoUsada1 int       variable        13         8          miFuncion       [private]
-variableNoUsada2 string    variable        14         11         miFuncion       [private]
-variableNoUsada3 double    variable        15         11         miFuncion       [private]
-funcionVoid     void       funcion         28         5          global          [private] []
-x               int        variable        29         8          funcionVoid     [private]
-y               int        variable        30         8          funcionVoid     [private]
-z               int        variable        31         8          funcionVoid     [private]
-main            int        funcion         39         4          global          [private] []
-resultado       int        variable        40         8          main            [private]
-valor           int        variable        41         8          main            [private]
-
-ERRORES SEMÁNTICOS:
-   Error: La variable 'variableGlobal' ya está declarada en el ámbito 'global' (línea 3, columna 4)
-   Error: La variable 'variableLocal' ya está declarada en el ámbito 'miFuncion' (línea 10, columna 8)
-   Error: Variable 'variableFantasma' no declarada en el ámbito 'miFuncion' (línea 20)
-   Error: No se puede asignar valor a 'miFuncion' porque no es una variable (línea 23)
-   Error: Variable 'w' no declarada en el ámbito 'funcionVoid' (línea 37)
-   Error: Variable 'variableFinal' no declarada en el ámbito 'main' (línea 46)
-
-WARNINGS SEMÁNTICOS:
-   Warning: Variable 'variableNoUsada1' declarada pero nunca utilizada en el ámbito 'miFuncion' (línea 13)
-   Warning: Variable 'variableNoUsada2' declarada pero nunca utilizada en el ámbito 'miFuncion' (línea 14)
-   Warning: Variable 'variableNoUsada3' declarada pero nunca utilizada en el ámbito 'miFuncion' (línea 15)
-   Warning: Variable 'z' declarada pero nunca utilizada en el ámbito 'funcionVoid' (línea 31)
-   El código tiene warnings, pero se puede continuar.
-
-Compilación detenida debido a errores semánticos.
+variableGlobal  int        variable        2          0          global          [private]
+valorGlobal     double     variable        4          0          global          [private]
+caracterGlobal  char       variable        5          0          global          [private]
+miFuncion       int        funcion         8          0          global          [private] [int, double]
+funcionVoid     void       funcion         32         0          global          [private] []
+main            int        funcion         45         0          global          [private] []
+parametro1      int        parametro       8          18         miFuncion       
+parametro2      double     parametro       8          37         miFuncion       
+variableLocal   int        variable        9          4          miFuncion       [private]
+variableNoUsada1int        variable        13         4          miFuncion       [private]
+variableNoUsada2string     variable        14         4          miFuncion       [private]
+variableNoUsada3double     variable        15         4          miFuncion       [private]
+x               int        variable        33         4          funcionVoid     [private]
+y               int        variable        34         4          funcionVoid     [private]
+z               int        variable        35         4          funcionVoid     [private]
+resultado       int        variable        46         4          main            [private]
+valor           int        variable        47         4          main            [private]
+ERRORES SEMANTICOS:
+   Error: La variable 'variableGlobal' ya esta declarada en el ambito 'global' (linea 3, columna 0)
+   Error: La variable 'variableLocal' ya esta declarada en el ambito 'miFuncion' (linea 10, columna 4)
+   Error: Variable 'variableFantasma' no declarada en el ambito 'miFuncion' (linea 21)
+   Error: No se puede asignar valor a 'miFuncion' porque no es una variable (linea 24)
+   Error: Variable 'w' no declarada en el ambito 'funcionVoid' (linea 41)
+   Error: Variable 'variableFinal' no declarada en el ambito 'main' (linea 53)
+WARNINGS SEMANTICOS:
+   Warning: Variable 'variableNoUsada1' declarada pero nunca utilizada en el ambito 'miFuncion' (linea 13)
+   Warning: Variable 'variableNoUsada2' declarada pero nunca utilizada en el ambito 'miFuncion' (linea 14)
+   Warning: Variable 'variableNoUsada3' declarada pero nunca utilizada en el ambito 'miFuncion' (linea 15)
+   Warning: Variable 'z' declarada pero nunca utilizada en el ambito 'funcionVoid' (linea 35)
+Compilacion detenida debido a errores semanticos.
 ```
 
 ## Optimizaciones Implementadas

@@ -38,7 +38,7 @@ public class SemanticError {
      *
      * ADVERTENCIA:
      *   - No impide compilar.
-     *   - Indica un posible bug (variable no usada, no inicializada, etc.).
+     *   - Indica un posible bug (por ejemplo, variable declarada pero no usada).
      */
 
     public enum Severidad { ERROR, ADVERTENCIA }

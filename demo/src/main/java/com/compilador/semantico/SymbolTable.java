@@ -16,7 +16,7 @@ import java.util.List;
  *   - funciones
  *
  * El análisis semántico:
- *   entra a un scope cuando comienza una función o un bloque
+ *   entra a un scope cuando comienza una función, un bloque o un for
  *   sale del scope al cerrar la llave }
  *   define símbolos en el scope actual
  *   resuelve símbolos buscando recursivamente en los padres
@@ -55,10 +55,11 @@ public class SymbolTable {
      *
      * @param contexto nombre del contexto:
      *                 - "bloque" - bloque interno { }
+     *                 - "for"    - scope propio de una sentencia for
      *                 - nombre de función - scope de función
      *
      * Reglas:
-     *    Los bloques heredan el nombre visible del ámbito padre
+     *    Los bloques y los for heredan el nombre visible del ámbito padre
      *    Las funciones usan su propio nombre como ámbito visible
      *
      * Ejemplos:
@@ -71,8 +72,8 @@ public class SymbolTable {
 
         String nombreAmbito;
 
-        if ("bloque".equals(contexto)) {
-            // Los bloques no cambian el nombre visible del ámbito
+        if ("bloque".equals(contexto) || "for".equals(contexto)) {
+            // Los bloques y los for no cambian el nombre visible del ámbito
             nombreAmbito = scopeActual.getNombreAmbito();
         } else {
             // Las funciones sí

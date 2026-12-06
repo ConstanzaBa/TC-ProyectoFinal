@@ -14,6 +14,7 @@ import java.util.Map;
  *   - global
  *   - el cuerpo de una función
  *   - un bloque interno { ... }
+ *   - una sentencia for (la variable de su inicialización vive solo ahí)
  *
  * La tabla de símbolos se implementa como una PILA de scopes.
  * Cada scope contiene:

@@ -200,7 +200,7 @@ public class SemanticAnalyzer extends MiLenguajeBaseVisitor<String> {
 
 
     /**
-     * Cada bloque { ... } crea un nuevo scope.
+     * Cada bloque { ... } crea un nuevo scope (el for crea además el suyo).
      * Esto permite:
      *   variables locales
      *   ocultamiento de variables
@@ -432,9 +432,11 @@ public class SemanticAnalyzer extends MiLenguajeBaseVisitor<String> {
      *   f(x, y);
      *
      * Acciones:
-     *   Verifica que la función exista
-     *   Marca la función como usada
+     *   Marca la función como usada (si está declarada)
      *   Evalúa los argumentos
+     *
+     * No se verifica que la función exista ni la cantidad/tipo de los
+     * argumentos (trabajo futuro).
      */
 
     @Override

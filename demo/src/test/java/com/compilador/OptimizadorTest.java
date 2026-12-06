@@ -225,7 +225,7 @@ public class OptimizadorTest {
     }
 
     // =========================================================================
-    // TEST 5: PROGRAMA SIN NADA QUE OPTIMIZAR — 1 sola pasada
+    // TEST 5: PROGRAMA SIN NADA QUE OPTIMIZAR — converge sin eliminar nada
     // =========================================================================
 
     /**
@@ -258,7 +258,7 @@ public class OptimizadorTest {
             opt.getCantidadPasadas() >= 1 && opt.getCantidadPasadas() <= 2
         );
 
-        // La única pasada debe tener 0 eliminaciones
+        // Ninguna pasada debe eliminar instrucciones
         assertEquals(
             "No debe haber ninguna eliminación",
             0,

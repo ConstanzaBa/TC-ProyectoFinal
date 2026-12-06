@@ -211,7 +211,8 @@ public class App {
              *   - Verificación de tipos
              *   - Detección de variables no declaradas
              *   - Detección de redeclaraciones
-             *   - Validación de retornos en funciones
+             *   - Validación de asignaciones y de break/continue dentro de bucles
+             *   - Warnings por variables declaradas y no usadas
              *
              * Si encuentra errores semánticos, la compilación se detiene.
              */
